@@ -1,0 +1,479 @@
+{% extends "base.html" %}
+
+{% block title %}
+{% if is_edit %}Editar Paciente{% else %}Nuevo Paciente{% endif %} - SGCM
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item">
+    <a href="{{ url_for('pacientes_list') }}" class="text-decoration-none">Lista de Pacientes</a>
+</li>
+<li class="breadcrumb-item active" aria-current="page">
+    {% if is_edit %}Editar Paciente{% else %}Nuevo Paciente{% endif %}
+</li>
+{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2 mb-3">
+                <i class="bi bi-{% if is_edit %}pencil{% else %}person-plus{% endif %} text-primary me-2" aria-hidden="true"></i>
+                {% if is_edit %}Editar Paciente{% else %}Nuevo Paciente{% endif %}
+            </h1>
+            <p class="text-muted">
+                {% if is_edit %}
+                    Modifica los datos del paciente. Todos los campos marcados con (*) son obligatorios.
+                {% else %}
+                    Complete el formulario para registrar un nuevo paciente en el sistema. Todos los campos marcados con (*) son obligatorios.
+                {% endif %}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('pacientes_list') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                Volver a Lista
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">
+                        <i class="bi bi-{% if is_edit %}pencil-square{% else %}person-badge{% endif %} me-2" aria-hidden="true"></i>
+                        {% if is_edit %}Información del Paciente{% else %}Datos del Nuevo Paciente{% endif %}
+                    </h2>
+                </div>
+                
+                <div class="card-body">
+                    <form method="POST" 
+                          action="{{ form_action }}" 
+                          class="needs-validation" 
+                          novalidate 
+                          role="form" 
+                          aria-labelledby="form-instructions"
+                          autocomplete="on">
+                        
+                        <div id="form-instructions" class="visually-hidden">
+                            Formulario para {% if is_edit %}editar{% else %}crear{% endif %} información de paciente.
+                            Use Tab para navegar entre campos. Los campos marcados con asterisco son obligatorios.
+                        </div>
+
+                        <!-- Información Personal -->
+                        <fieldset class="mb-4">
+                            <legend class="h6 text-primary border-bottom pb-2 mb-3">
+                                <i class="bi bi-person-lines-fill me-2" aria-hidden="true"></i>
+                                Información Personal
+                            </legend>
+                            
+                            <div class="row">
+                                <!-- Nombre -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="nombre" class="form-label required">
+                                        <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                        Nombre *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="nombre" 
+                                           name="nombre" 
+                                           value="{{ paciente.nombre or '' }}"
+                                           required 
+                                           maxlength="50"
+                                           minlength="2"
+                                           autocomplete="given-name"
+                                           aria-describedby="nombre-help nombre-feedback"
+                                           placeholder="Ejemplo: Juan Carlos">
+                                    <div id="nombre-help" class="form-text">
+                                        Ingrese el primer nombre del paciente (2-50 caracteres)
+                                    </div>
+                                    <div id="nombre-feedback" class="invalid-feedback">
+                                        El nombre es requerido y debe tener entre 2 y 50 caracteres
+                                    </div>
+                                </div>
+
+                                <!-- Apellido Paterno -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="apellido_paterno" class="form-label required">
+                                        <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                        Apellido Paterno *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="apellido_paterno" 
+                                           name="apellido_paterno" 
+                                           value="{{ paciente.apellido_paterno or '' }}"
+                                           required 
+                                           maxlength="50"
+                                           minlength="2"
+                                           autocomplete="family-name"
+                                           aria-describedby="apellido_paterno-help apellido_paterno-feedback"
+                                           placeholder="Ejemplo: García">
+                                    <div id="apellido_paterno-help" class="form-text">
+                                        Ingrese el apellido paterno del paciente (2-50 caracteres)
+                                    </div>
+                                    <div id="apellido_paterno-feedback" class="invalid-feedback">
+                                        El apellido paterno es requerido y debe tener entre 2 y 50 caracteres
+                                    </div>
+                                </div>
+
+                                <!-- Apellido Materno -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="apellido_materno" class="form-label required">
+                                        <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                        Apellido Materno *
+                                    </label>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="apellido_materno" 
+                                           name="apellido_materno" 
+                                           value="{{ paciente.apellido_materno or '' }}"
+                                           required 
+                                           maxlength="50"
+                                           minlength="2"
+                                           autocomplete="additional-name"
+                                           aria-describedby="apellido_materno-help apellido_materno-feedback"
+                                           placeholder="Ejemplo: López">
+                                    <div id="apellido_materno-help" class="form-text">
+                                        Ingrese el apellido materno del paciente (2-50 caracteres)
+                                    </div>
+                                    <div id="apellido_materno-feedback" class="invalid-feedback">
+                                        El apellido materno es requerido y debe tener entre 2 y 50 caracteres
+                                    </div>
+                                </div>
+
+                                <!-- Fecha de Nacimiento -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="fecha_nacimiento" class="form-label required">
+                                        <i class="bi bi-calendar-date me-1" aria-hidden="true"></i>
+                                        Fecha de Nacimiento *
+                                    </label>
+                                    <input type="date" 
+                                           class="form-control" 
+                                           id="fecha_nacimiento" 
+                                           name="fecha_nacimiento" 
+                                           value="{{ paciente.fecha_nacimiento or '' }}"
+                                           required 
+                                           max="{{ "today" | current_date }}"
+                                           min="1900-01-01"
+                                           autocomplete="bday"
+                                           aria-describedby="fecha_nacimiento-help fecha_nacimiento-feedback">
+                                    <div id="fecha_nacimiento-help" class="form-text">
+                                        Seleccione la fecha de nacimiento del paciente
+                                    </div>
+                                    <div id="fecha_nacimiento-feedback" class="invalid-feedback">
+                                        La fecha de nacimiento es requerida y debe ser válida
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Información de Contacto -->
+                        <fieldset class="mb-4">
+                            <legend class="h6 text-primary border-bottom pb-2 mb-3">
+                                <i class="bi bi-telephone me-2" aria-hidden="true"></i>
+                                Información de Contacto
+                            </legend>
+                            
+                            <div class="row">
+                                <!-- Email -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label required">
+                                        <i class="bi bi-envelope me-1" aria-hidden="true"></i>
+                                        Correo Electrónico *
+                                    </label>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           name="email" 
+                                           value="{{ paciente.email or '' }}"
+                                           required 
+                                           maxlength="100"
+                                           autocomplete="email"
+                                           aria-describedby="email-help email-feedback"
+                                           placeholder="ejemplo@correo.com">
+                                    <div id="email-help" class="form-text">
+                                        Ingrese una dirección de correo válida para notificaciones
+                                    </div>
+                                    <div id="email-feedback" class="invalid-feedback">
+                                        Ingrese una dirección de correo electrónico válida
+                                    </div>
+                                </div>
+
+                                <!-- Teléfono -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="telefono" class="form-label required">
+                                        <i class="bi bi-telephone me-1" aria-hidden="true"></i>
+                                        Número de Teléfono *
+                                    </label>
+                                    <input type="tel" 
+                                           class="form-control" 
+                                           id="telefono" 
+                                           name="telefono" 
+                                           value="{{ paciente.telefono or '' }}"
+                                           required 
+                                           maxlength="15"
+                                           minlength="8"
+                                           autocomplete="tel"
+                                           aria-describedby="telefono-help telefono-feedback"
+                                           placeholder="Ejemplo: +57 300 123 4567"
+                                           pattern="[\d\s\-\(\)\+]{8,15}">
+                                    <div id="telefono-help" class="form-text">
+                                        Número de teléfono con código de área (8-15 dígitos)
+                                    </div>
+                                    <div id="telefono-feedback" class="invalid-feedback">
+                                        Ingrese un número de teléfono válido (8-15 dígitos)
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Dirección -->
+                        <fieldset class="mb-4">
+                            <legend class="h6 text-primary border-bottom pb-2 mb-3">
+                                <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>
+                                Información de Residencia
+                            </legend>
+                            
+                            <div class="mb-3">
+                                <label for="direccion" class="form-label required">
+                                    <i class="bi bi-house me-1" aria-hidden="true"></i>
+                                    Dirección Completa *
+                                </label>
+                                <textarea class="form-control" 
+                                          id="direccion" 
+                                          name="direccion" 
+                                          rows="3" 
+                                          required 
+                                          maxlength="200"
+                                          minlength="10"
+                                          autocomplete="street-address"
+                                          aria-describedby="direccion-help direccion-feedback"
+                                          placeholder="Ejemplo: Calle 12 #34-56, Barrio Centro, Ciudad, Departamento">{{ paciente.direccion or '' }}</textarea>
+                                <div id="direccion-help" class="form-text">
+                                    Ingrese la dirección completa incluyendo barrio y ciudad (10-200 caracteres)
+                                </div>
+                                <div id="direccion-feedback" class="invalid-feedback">
+                                    La dirección es requerida y debe tener entre 10 y 200 caracteres
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Botones de Acción -->
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                                    <div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                                            Los campos marcados con (*) son obligatorios
+                                        </small>
+                                    </div>
+                                    <div class="btn-group" role="group" aria-label="Acciones del formulario">
+                                        <a href="{{ url_for('pacientes_list') }}" 
+                                           class="btn btn-outline-secondary">
+                                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                                            Cancelar
+                                        </a>
+                                        
+                                        {% if is_edit and paciente.id_paciente %}
+                                        <a href="{{ url_for('paciente_detail', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-outline-info">
+                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                                            Ver Detalles
+                                        </a>
+                                        {% endif %}
+                                        
+                                        <button type="submit" 
+                                                class="btn btn-primary"
+                                                id="submit-btn">
+                                            <i class="bi bi-{% if is_edit %}check-circle{% else %}save{% endif %} me-1" aria-hidden="true"></i>
+                                            {% if is_edit %}Actualizar Paciente{% else %}Crear Paciente{% endif %}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información Adicional -->
+    {% if is_edit %}
+    <div class="row justify-content-center mt-4">
+        <div class="col-lg-8">
+            <div class="alert alert-info" role="region" aria-labelledby="info-title">
+                <h4 class="alert-heading" id="info-title">
+                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                    Información Importante
+                </h4>
+                <p class="mb-2">
+                    <strong>Última actualización:</strong> 
+                    <span class="text-muted">{{ paciente.updated_at or 'No disponible' }}</span>
+                </p>
+                <p class="mb-0">
+                    Al actualizar este paciente, se conservará el historial de cambios y se notificará automáticamente al sistema.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.querySelector('.needs-validation');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    // Bootstrap form validation
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            // Focus on first invalid field
+            const firstInvalidField = form.querySelector(':invalid');
+            if (firstInvalidField) {
+                firstInvalidField.focus();
+            }
+        } else {
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-1" aria-hidden="true"></i>Procesando...';
+        }
+        
+        form.classList.add('was-validated');
+    }, false);
+    
+    // Real-time validation
+    const inputs = form.querySelectorAll('input, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.checkValidity()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+        
+        // Custom validation for specific fields
+        if (input.name === 'email') {
+            input.addEventListener('blur', validateEmailUnique);
+        }
+        
+        if (input.name === 'fecha_nacimiento') {
+            input.addEventListener('change', validateAge);
+        }
+    });
+    
+    // Email uniqueness validation (simulated)
+    function validateEmailUnique() {
+        const email = this.value;
+        if (email && this.checkValidity()) {
+            // In a real application, this would be an AJAX call
+            // For now, we'll just validate format
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                this.setCustomValidity('Ingrese un formato de email válido');
+            } else {
+                this.setCustomValidity('');
+            }
+        }
+    }
+    
+    // Age validation
+    function validateAge() {
+        const birthDate = new Date(this.value);
+        const today = new Date();
+        const age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        
+        if (birthDate > today) {
+            this.setCustomValidity('La fecha de nacimiento no puede ser futura');
+        } else if (age > 120) {
+            this.setCustomValidity('Edad no válida (mayor a 120 años)');
+        } else {
+            this.setCustomValidity('');
+        }
+    }
+    
+    // Phone number formatting
+    const phoneInput = document.getElementById('telefono');
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            // Remove non-numeric characters except + - ( ) and spaces
+            let value = this.value.replace(/[^\d\s\-\(\)\+]/g, '');
+            this.value = value;
+        });
+    }
+    
+    // Name fields - capitalize first letter
+    const nameFields = ['nombre', 'apellido_paterno', 'apellido_materno'];
+    nameFields.forEach(fieldName => {
+        const field = document.getElementById(fieldName);
+        if (field) {
+            field.addEventListener('blur', function() {
+                this.value = this.value.replace(/\b\w/g, l => l.toUpperCase());
+            });
+        }
+    });
+    
+    // Accessibility improvements
+    // Announce form errors to screen readers
+    const errorAnnouncer = document.createElement('div');
+    errorAnnouncer.setAttribute('aria-live', 'polite');
+    errorAnnouncer.setAttribute('aria-atomic', 'true');
+    errorAnnouncer.classList.add('visually-hidden');
+    document.body.appendChild(errorAnnouncer);
+    
+    form.addEventListener('invalid', function() {
+        const invalidCount = form.querySelectorAll(':invalid').length;
+        errorAnnouncer.textContent = `Hay ${invalidCount} campo${invalidCount > 1 ? 's' : ''} con errores que necesitan corrección.`;
+    }, true);
+    
+    // Keyboard navigation for button groups
+    const buttonGroups = document.querySelectorAll('.btn-group');
+    buttonGroups.forEach(group => {
+        const buttons = group.querySelectorAll('button, a');
+        buttons.forEach((button, index) => {
+            button.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    let nextIndex;
+                    if (e.key === 'ArrowRight') {
+                        nextIndex = (index + 1) % buttons.length;
+                    } else {
+                        nextIndex = index === 0 ? buttons.length - 1 : index - 1;
+                    }
+                    buttons[nextIndex].focus();
+                }
+            });
+        });
+    });
+});
+
+// Set max date for birth date to today
+document.addEventListener('DOMContentLoaded', function() {
+    const birthDateInput = document.getElementById('fecha_nacimiento');
+    if (birthDateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        birthDateInput.setAttribute('max', today);
+    }
+});
+</script>
+{% endblock %}

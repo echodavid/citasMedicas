@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+
+{% block title %}Buscar Pacientes - SGCM{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active" aria-current="page">Buscar Pacientes</li>
+{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2 mb-3">
+                <i class="bi bi-search text-primary me-2" aria-hidden="true"></i>
+                Buscar Pacientes
+            </h1>
+            <p class="text-muted">
+                Utilice los filtros para encontrar pacientes específicos en el sistema
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('pacientes_list') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-list me-2" aria-hidden="true"></i>
+                Ver Todos
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-filter me-2" aria-hidden="true"></i>
+                Criterios de Búsqueda
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" 
+                  action="{{ url_for('paciente_search') }}" 
+                  class="needs-validation" 
+                  novalidate 
+                  role="search" 
+                  aria-labelledby="search-instructions">
+                
+                <div id="search-instructions" class="visually-hidden">
+                    Formulario de búsqueda de pacientes. Complete al menos un campo para realizar la búsqueda.
+                </div>
+
+                <div class="row g-3">
+                    <!-- Búsqueda por Nombre -->
+                    <div class="col-md-4">
+                        <label for="search-nombre" class="form-label">
+                            <i class="bi bi-person me-1" aria-hidden="true"></i>
+                            Nombre o Apellidos
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-person-fill" aria-hidden="true"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="search-nombre"
+                                   name="nombre" 
+                                   value="{{ search_criteria.nombre or '' }}"
+                                   placeholder="Ejemplo: Juan García"
+                                   aria-describedby="nombre-help"
+                                   maxlength="100"
+                                   autocomplete="off">
+                        </div>
+                        <div id="nombre-help" class="form-text">
+                            Busca por cualquier parte del nombre o apellidos del paciente
+                        </div>
+                    </div>
+
+                    <!-- Búsqueda por Email -->
+                    <div class="col-md-4">
+                        <label for="search-email" class="form-label">
+                            <i class="bi bi-envelope me-1" aria-hidden="true"></i>
+                            Correo Electrónico
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+                            </span>
+                            <input type="email" 
+                                   class="form-control" 
+                                   id="search-email"
+                                   name="email" 
+                                   value="{{ search_criteria.email or '' }}"
+                                   placeholder="ejemplo@correo.com"
+                                   aria-describedby="email-help"
+                                   maxlength="100"
+                                   autocomplete="off">
+                        </div>
+                        <div id="email-help" class="form-text">
+                            Busca por dirección de correo electrónico completa o parcial
+                        </div>
+                    </div>
+
+                    <!-- Búsqueda por Teléfono -->
+                    <div class="col-md-4">
+                        <label for="search-telefono" class="form-label">
+                            <i class="bi bi-telephone me-1" aria-hidden="true"></i>
+                            Número de Teléfono
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+                            </span>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="search-telefono"
+                                   name="telefono" 
+                                   value="{{ search_criteria.telefono or '' }}"
+                                   placeholder="300 123 4567"
+                                   aria-describedby="telefono-help"
+                                   maxlength="15"
+                                   autocomplete="off">
+                        </div>
+                        <div id="telefono-help" class="form-text">
+                            Busca por número de teléfono completo o parcial
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Actions -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                                    Complete al menos un campo para realizar la búsqueda
+                                </small>
+                            </div>
+                            <div class="btn-group" role="group" aria-label="Acciones de búsqueda">
+                                <button type="button" 
+                                        class="btn btn-outline-secondary" 
+                                        onclick="clearSearchForm()"
+                                        aria-label="Limpiar todos los campos de búsqueda">
+                                    <i class="bi bi-eraser me-1" aria-hidden="true"></i>
+                                    Limpiar
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-search me-1" aria-hidden="true"></i>
+                                    Buscar Pacientes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    {% if has_searched %}
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-list-check me-2" aria-hidden="true"></i>
+                Resultados de la Búsqueda
+                {% if pacientes %}
+                    <span class="badge bg-success ms-2">{{ pacientes|length }} encontrado{{ 's' if pacientes|length != 1 else '' }}</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark ms-2">Sin resultados</span>
+                {% endif %}
+            </h2>
+            
+            {% if search_criteria %}
+            <div class="text-end">
+                <small class="text-muted">
+                    Filtros aplicados:
+                    {% for key, value in search_criteria.items() if value %}
+                        <span class="badge bg-secondary ms-1">{{ key }}: {{ value }}</span>
+                    {% endfor %}
+                </small>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card-body p-0">
+            {% if pacientes %}
+                <!-- Results Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" role="table" aria-label="Resultados de búsqueda de pacientes">
+                        <caption class="visually-hidden">
+                            {{ pacientes|length }} paciente{{ 's' if pacientes|length != 1 else '' }} encontrado{{ 's' if pacientes|length != 1 else '' }} según los criterios de búsqueda
+                        </caption>
+                        <thead class="table-primary">
+                            <tr>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-hash me-1" aria-hidden="true"></i>
+                                    ID
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                    Nombre Completo
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-envelope me-1" aria-hidden="true"></i>
+                                    Email
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-telephone me-1" aria-hidden="true"></i>
+                                    Teléfono
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-calendar me-1" aria-hidden="true"></i>
+                                    Edad
+                                </th>
+                                <th scope="col" class="fw-semibold text-center">
+                                    <i class="bi bi-gear me-1" aria-hidden="true"></i>
+                                    Acciones
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for paciente in pacientes %}
+                            <tr class="search-result-row" data-paciente-id="{{ paciente.id_paciente }}">
+                                <td class="fw-medium text-primary">
+                                    #{{ paciente.id_paciente }}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">
+                                        {% if search_criteria.nombre %}
+                                            {{ paciente.nombre_completo | highlight(search_criteria.nombre) | safe }}
+                                        {% else %}
+                                            {{ paciente.nombre_completo }}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ paciente.email }}" 
+                                       class="text-decoration-none"
+                                       aria-label="Enviar email a {{ paciente.nombre_completo }}">
+                                        {% if search_criteria.email %}
+                                            {{ paciente.email | highlight(search_criteria.email) | safe }}
+                                        {% else %}
+                                            {{ paciente.email }}
+                                        {% endif %}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="tel:{{ paciente.telefono }}" 
+                                       class="text-decoration-none"
+                                       aria-label="Llamar a {{ paciente.nombre_completo }}">
+                                        {% if search_criteria.telefono %}
+                                            {{ paciente.telefono | highlight(search_criteria.telefono) | safe }}
+                                        {% else %}
+                                            {{ paciente.telefono }}
+                                        {% endif %}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge {% if paciente.edad < 18 %}bg-info{% elif paciente.edad > 65 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                        {{ paciente.edad }} años
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group" aria-label="Acciones para {{ paciente.nombre_completo }}">
+                                        <a href="{{ url_for('paciente_detail', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-sm btn-primary"
+                                           title="Ver detalles de {{ paciente.nombre_completo }}"
+                                           aria-label="Ver detalles de {{ paciente.nombre_completo }}">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a href="{{ url_for('paciente_edit', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Editar {{ paciente.nombre_completo }}"
+                                           aria-label="Editar {{ paciente.nombre_completo }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <!-- No Results -->
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-search text-muted" style="font-size: 4rem;" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="text-muted mb-3">No se encontraron pacientes</h3>
+                    <p class="text-muted mb-4">
+                        No hay pacientes que coincidan con los criterios de búsqueda especificados.
+                    </p>
+                    
+                    <!-- Search Suggestions -->
+                    <div class="row justify-content-center">
+                        <div class="col-md-6">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <h4 class="card-title h6 text-info">
+                                        <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>
+                                        Sugerencias para mejorar su búsqueda:
+                                    </h4>
+                                    <ul class="list-unstyled small text-start mb-0">
+                                        <li class="mb-1">
+                                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                                            Verifique la ortografía de los términos de búsqueda
+                                        </li>
+                                        <li class="mb-1">
+                                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                                            Use términos más generales o parciales
+                                        </li>
+                                        <li class="mb-1">
+                                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                                            Pruebe con solo uno o dos campos de búsqueda
+                                        </li>
+                                        <li class="mb-0">
+                                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                                            Verifique que el paciente esté activo en el sistema
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{{ url_for('pacientes_list') }}" class="btn btn-primary me-2">
+                            <i class="bi bi-list me-1" aria-hidden="true"></i>
+                            Ver Todos los Pacientes
+                        </a>
+                        <a href="{{ url_for('paciente_new') }}" class="btn btn-outline-success">
+                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                            Crear Nuevo Paciente
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Results Footer -->
+        {% if pacientes %}
+        <div class="card-footer bg-light">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                        Mostrando {{ pacientes|length }} resultado{{ 's' if pacientes|length != 1 else '' }} de la búsqueda
+                    </small>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Acciones adicionales">
+                        <button type="button" 
+                                class="btn btn-outline-primary"
+                                onclick="window.print()"
+                                aria-label="Imprimir resultados de búsqueda">
+                            <i class="bi bi-printer me-1" aria-hidden="true"></i>
+                            Imprimir
+                        </button>
+                        <button type="button" 
+                                class="btn btn-outline-secondary"
+                                onclick="exportResults()"
+                                aria-label="Exportar resultados">
+                            <i class="bi bi-download me-1" aria-hidden="true"></i>
+                            Exportar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <!-- Initial State - No Search Performed -->
+    <div class="text-center py-5">
+        <div class="mb-4">
+            <i class="bi bi-search text-primary" style="font-size: 5rem;" aria-hidden="true"></i>
+        </div>
+        <h3 class="text-primary mb-3">Búsqueda de Pacientes</h3>
+        <p class="text-muted mb-4 col-md-6 mx-auto">
+            Complete los campos del formulario anterior para encontrar pacientes específicos en el sistema.
+            Puede buscar por nombre, correo electrónico o número de teléfono.
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <div class="row text-start">
+                            <div class="col-md-6 mb-3">
+                                <h5 class="h6 text-primary">
+                                    <i class="bi bi-search-heart me-2" aria-hidden="true"></i>
+                                    Búsqueda Inteligente
+                                </h5>
+                                <ul class="small mb-0">
+                                    <li>Búsqueda parcial en todos los campos</li>
+                                    <li>No distingue mayúsculas/minúsculas</li>
+                                    <li>Resultados instantáneos y precisos</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <h5 class="h6 text-success">
+                                    <i class="bi bi-shield-check me-2" aria-hidden="true"></i>
+                                    Datos Seguros
+                                </h5>
+                                <ul class="small mb-0">
+                                    <li>Solo pacientes activos en resultados</li>
+                                    <li>Información protegida y encriptada</li>
+                                    <li>Acceso controlado y auditado</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchForm = document.querySelector('form[role="search"]');
+    const searchInputs = searchForm.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"]');
+    
+    // Real-time search validation
+    searchInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            validateSearchForm();
+        });
+    });
+    
+    // Form submission validation
+    searchForm.addEventListener('submit', function(event) {
+        if (!validateSearchForm()) {
+            event.preventDefault();
+            showValidationMessage('Debe completar al menos un campo para realizar la búsqueda');
+        }
+    });
+    
+    function validateSearchForm() {
+        const hasValue = Array.from(searchInputs).some(input => input.value.trim().length > 0);
+        const submitButton = searchForm.querySelector('button[type="submit"]');
+        
+        if (submitButton) {
+            submitButton.disabled = !hasValue;
+            submitButton.classList.toggle('btn-primary', hasValue);
+            submitButton.classList.toggle('btn-outline-primary', !hasValue);
+        }
+        
+        return hasValue;
+    }
+    
+    function showValidationMessage(message) {
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-warning alert-dismissible fade show mt-3';
+        alert.innerHTML = `
+            <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        `;
+        
+        searchForm.appendChild(alert);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (alert.parentNode) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    }
+    
+    // Search suggestions and auto-complete
+    searchInputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            // Add visual focus indicator
+            this.parentElement.classList.add('border-primary');
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('border-primary');
+        });
+        
+        // Format input values
+        if (input.name === 'email') {
+            input.addEventListener('blur', function() {
+                this.value = this.value.toLowerCase().trim();
+            });
+        }
+        
+        if (input.name === 'telefono') {
+            input.addEventListener('input', function() {
+                // Remove non-numeric characters except + - ( ) and spaces
+                this.value = this.value.replace(/[^\d\s\-\(\)\+]/g, '');
+            });
+        }
+        
+        if (input.name === 'nombre') {
+            input.addEventListener('blur', function() {
+                // Capitalize first letter of each word
+                this.value = this.value.replace(/\b\w/g, l => l.toUpperCase());
+            });
+        }
+    });
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+        // Ctrl/Cmd + K = Focus on search
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+            e.preventDefault();
+            searchInputs[0].focus();
+        }
+        
+        // Ctrl/Cmd + Enter = Submit search if valid
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            if (validateSearchForm()) {
+                searchForm.submit();
+            }
+        }
+        
+        // Escape = Clear form
+        if (e.key === 'Escape') {
+            clearSearchForm();
+        }
+    });
+    
+    // Highlight search results
+    const searchResults = document.querySelectorAll('.search-result-row');
+    searchResults.forEach((row, index) => {
+        row.addEventListener('mouseenter', function() {
+            this.classList.add('table-active');
+        });
+        
+        row.addEventListener('mouseleave', function() {
+            this.classList.remove('table-active');
+        });
+        
+        // Add keyboard navigation
+        row.setAttribute('tabindex', '0');
+        row.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const viewButton = this.querySelector('a[href*="paciente"]');
+                if (viewButton) viewButton.click();
+            }
+        });
+    });
+    
+    // Initial validation
+    validateSearchForm();
+});
+
+// Clear search form function
+function clearSearchForm() {
+    const form = document.querySelector('form[role="search"]');
+    const inputs = form.querySelectorAll('input');
+    
+    inputs.forEach(input => {
+        input.value = '';
+        input.classList.remove('is-valid', 'is-invalid');
+    });
+    
+    // Reset submit button state
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.classList.remove('btn-primary');
+        submitButton.classList.add('btn-outline-primary');
+    }
+    
+    // Focus on first input
+    if (inputs.length > 0) {
+        inputs[0].focus();
+    }
+}
+
+// Export results function
+function exportResults() {
+    const results = [];
+    const rows = document.querySelectorAll('.search-result-row');
+    
+    // Extract data from table
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length >= 5) {
+            results.push({
+                id: cells[0].textContent.trim(),
+                nombre: cells[1].textContent.trim(),
+                email: cells[2].textContent.trim(),
+                telefono: cells[3].textContent.trim(),
+                edad: cells[4].textContent.trim()
+            });
+        }
+    });
+    
+    if (results.length === 0) {
+        alert('No hay resultados para exportar');
+        return;
+    }
+    
+    // Create CSV content
+    const headers = ['ID', 'Nombre Completo', 'Email', 'Teléfono', 'Edad'];
+    const csvContent = [
+        headers.join(','),
+        ...results.map(row => [
+            row.id,
+            `"${row.nombre}"`,
+            row.email,
+            row.telefono,
+            row.edad
+        ].join(','))
+    ].join('\n');
+    
+    // Download CSV
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `busqueda_pacientes_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Custom filter for highlighting search terms (would need to be implemented in Flask)
+// This is a placeholder for the Jinja2 filter that would highlight matching text
+</script>
+
+<style>
+.search-result-row:hover {
+    background-color: var(--bs-table-hover-bg) !important;
+    cursor: pointer;
+}
+
+.search-result-row:focus {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: -2px;
+}
+
+.highlight {
+    background-color: yellow;
+    font-weight: bold;
+}
+
+@media print {
+    .btn, .card-footer, nav, footer {
+        display: none !important;
+    }
+    .card {
+        border: 1px solid #ddd !important;
+    }
+}
+</style>
+{% endblock %}

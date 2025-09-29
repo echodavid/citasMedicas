@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Error del servidor - SGCM{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active" aria-current="page">Error 500</li>
+{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Error Icon -->
+            <div class="mb-4">
+                <i class="bi bi-exclamation-octagon-fill text-danger" 
+                   style="font-size: 6rem;" 
+                   aria-hidden="true"></i>
+            </div>
+            
+            <!-- Error Title -->
+            <h1 class="display-4 text-danger mb-3">
+                {{ error_code or '500' }}
+            </h1>
+            
+            <h2 class="h3 text-muted mb-4">
+                Error interno del servidor
+            </h2>
+            
+            <!-- Error Description -->
+            <div class="alert alert-danger" role="alert">
+                <p class="mb-2">
+                    <strong>Lo sentimos</strong>, ha ocurrido un error inesperado en el servidor.
+                </p>
+                <p class="mb-0 small">
+                    {{ error_message or 'El servidor no pudo completar la solicitud debido a un error interno.' }}
+                </p>
+            </div>
+            
+            <!-- Error Details (Only in Debug Mode) -->
+            {% if config.DEBUG and error_details %}
+            <div class="alert alert-warning text-start" role="alert">
+                <h4 class="alert-heading h6">Detalles técnicos (Modo desarrollo):</h4>
+                <pre class="mb-0 small"><code>{{ error_details }}</code></pre>
+            </div>
+            {% endif %}
+            
+            <!-- Recovery Steps -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="h5 text-danger mb-3">
+                        <i class="bi bi-tools me-2" aria-hidden="true"></i>
+                        Pasos para resolver el problema
+                    </h3>
+                    <ol class="list-unstyled text-start">
+                        <li class="mb-2">
+                            <span class="badge bg-primary rounded-pill me-2">1</span>
+                            Intente recargar la página después de unos momentos
+                        </li>
+                        <li class="mb-2">
+                            <span class="badge bg-primary rounded-pill me-2">2</span>
+                            Verifique su conexión a internet
+                        </li>
+                        <li class="mb-2">
+                            <span class="badge bg-primary rounded-pill me-2">3</span>
+                            Regrese a la página principal y vuelva a intentar
+                        </li>
+                        <li class="mb-0">
+                            <span class="badge bg-primary rounded-pill me-2">4</span>
+                            Si el problema persiste, contacte al administrador
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-block">
+                <button type="button" 
+                        class="btn btn-primary btn-lg me-md-2"
+                        onclick="location.reload()">
+                    <i class="bi bi-arrow-clockwise me-2" aria-hidden="true"></i>
+                    Recargar Página
+                </button>
+                <a href="{{ url_for('pacientes_list') }}" 
+                   class="btn btn-success btn-lg me-md-2">
+                    <i class="bi bi-house-door me-2" aria-hidden="true"></i>
+                    Ir al Inicio
+                </a>
+                <button type="button" 
+                        class="btn btn-outline-secondary btn-lg"
+                        onclick="window.history.back()">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Página Anterior
+                </button>
+            </div>
+            
+            <!-- Technical Information -->
+            <div class="mt-5 p-3 bg-light rounded">
+                <h4 class="h6 text-muted mb-2">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    Información técnica
+                </h4>
+                <div class="small text-muted text-start">
+                    <p class="mb-1">
+                        <strong>Código de error:</strong> {{ error_code or '500' }}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Fecha y hora:</strong> 
+                        <span id="error-timestamp"></span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>ID de sesión:</strong> 
+                        <span id="session-id"></span>
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Contact Information -->
+            <div class="mt-4">
+                <div class="alert alert-info" role="alert">
+                    <h4 class="alert-heading h6">
+                        <i class="bi bi-headset me-2" aria-hidden="true"></i>
+                        ¿Necesita ayuda adicional?
+                    </h4>
+                    <p class="mb-2">
+                        Si este error continúa apareciendo, por favor reporte el problema incluyendo:
+                    </p>
+                    <ul class="small text-start mb-0">
+                        <li>Los pasos que siguió antes del error</li>
+                        <li>La fecha y hora del incidente</li>
+                        <li>El código de error mostrado arriba</li>
+                        <li>Cualquier mensaje adicional que haya visto</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mostrar timestamp del error
+    const timestampElement = document.getElementById('error-timestamp');
+    if (timestampElement) {
+        timestampElement.textContent = new Date().toLocaleString('es-ES');
+    }
+    
+    // Generar ID de sesión simulado para referencia
+    const sessionIdElement = document.getElementById('session-id');
+    if (sessionIdElement) {
+        const sessionId = 'ERR-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        sessionIdElement.textContent = sessionId;
+    }
+    
+    // Auto-reload después de 60 segundos si el usuario no interactúa
+    let autoReloadTimeout = setTimeout(function() {
+        if (confirm('¿Desea intentar recargar la página automáticamente?')) {
+            location.reload();
+        }
+    }, 60000);
+    
+    // Cancelar auto-reload si hay interacción
+    document.addEventListener('click', function() {
+        clearTimeout(autoReloadTimeout);
+    });
+    
+    document.addEventListener('keydown', function() {
+        clearTimeout(autoReloadTimeout);
+    });
+    
+    // Función para copiar información del error
+    window.copyErrorInfo = function() {
+        const errorInfo = `
+Error Code: {{ error_code or '500' }}
+Time: ${new Date().toLocaleString('es-ES')}
+URL: ${window.location.href}
+User Agent: ${navigator.userAgent}
+        `.trim();
+        
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(errorInfo).then(function() {
+                alert('Información del error copiada al portapapeles');
+            });
+        } else {
+            // Fallback para navegadores más antiguos
+            const textArea = document.createElement('textarea');
+            textArea.value = errorInfo;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            alert('Información del error copiada al portapapeles');
+        }
+    };
+    
+    // Agregar botón para copiar información del error
+    const buttonContainer = document.querySelector('.d-grid.gap-2.d-md-block');
+    if (buttonContainer) {
+        const copyButton = document.createElement('button');
+        copyButton.type = 'button';
+        copyButton.className = 'btn btn-outline-info btn-sm mt-3';
+        copyButton.onclick = copyErrorInfo;
+        copyButton.innerHTML = '<i class="bi bi-clipboard me-1" aria-hidden="true"></i>Copiar Info del Error';
+        buttonContainer.parentNode.insertBefore(copyButton, buttonContainer.nextSibling);
+    }
+});
+</script>
+{% endblock %}

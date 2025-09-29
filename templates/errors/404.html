@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Página no encontrada - SGCM{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active" aria-current="page">Error 404</li>
+{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <!-- Error Icon -->
+            <div class="mb-4">
+                <i class="bi bi-exclamation-triangle-fill text-warning" 
+                   style="font-size: 6rem;" 
+                   aria-hidden="true"></i>
+            </div>
+            
+            <!-- Error Title -->
+            <h1 class="display-4 text-primary mb-3">
+                {{ error_code or '404' }}
+            </h1>
+            
+            <h2 class="h3 text-muted mb-4">
+                Página no encontrada
+            </h2>
+            
+            <!-- Error Description -->
+            <div class="alert alert-warning" role="alert">
+                <p class="mb-2">
+                    <strong>¡Oops!</strong> La página que está buscando no existe o ha sido movida.
+                </p>
+                <p class="mb-0 small">
+                    {{ error_message or 'La URL solicitada no se encontró en el servidor.' }}
+                </p>
+            </div>
+            
+            <!-- Suggestions -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="h5 text-primary mb-3">
+                        <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>
+                        ¿Qué puede hacer?
+                    </h3>
+                    <ul class="list-unstyled text-start">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                            Verifique que la URL esté escrita correctamente
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                            Use el menú de navegación para encontrar lo que busca
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                            Regrese a la página principal del sistema
+                        </li>
+                        <li class="mb-0">
+                            <i class="bi bi-check-circle text-success me-2" aria-hidden="true"></i>
+                            Use la función de búsqueda para encontrar pacientes
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-block">
+                <a href="{{ url_for('pacientes_list') }}" 
+                   class="btn btn-primary btn-lg me-md-2">
+                    <i class="bi bi-house-door me-2" aria-hidden="true"></i>
+                    Ir al Inicio
+                </a>
+                <a href="{{ url_for('paciente_search') }}" 
+                   class="btn btn-outline-secondary btn-lg me-md-2">
+                    <i class="bi bi-search me-2" aria-hidden="true"></i>
+                    Buscar Pacientes
+                </a>
+                <button type="button" 
+                        class="btn btn-outline-info btn-lg"
+                        onclick="window.history.back()">
+                    <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+                    Página Anterior
+                </button>
+            </div>
+            
+            <!-- Additional Help -->
+            <div class="mt-5">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                    Si continúa experimentando problemas, contacte al administrador del sistema
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-redirect después de 30 segundos si no hay interacción
+    let redirectTimeout = setTimeout(function() {
+        if (confirm('¿Desea ser redirigido a la página principal?')) {
+            window.location.href = "{{ url_for('pacientes_list') }}";
+        }
+    }, 30000);
+    
+    // Cancelar auto-redirect si hay interacción
+    document.addEventListener('click', function() {
+        clearTimeout(redirectTimeout);
+    });
+    
+    document.addEventListener('keydown', function() {
+        clearTimeout(redirectTimeout);
+    });
+});
+</script>
+{% endblock %}

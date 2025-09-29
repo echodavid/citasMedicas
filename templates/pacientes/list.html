@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Pacientes - SGCM{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active" aria-current="page">Lista de Pacientes</li>
+{% endblock %}
+
+{% block content %}
+<div id="main-content">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2 mb-3">
+                <i class="bi bi-people text-primary me-2" aria-hidden="true"></i>
+                Gestión de Pacientes
+            </h1>
+            <p class="text-muted">
+                Administra la información de todos los pacientes registrados en el sistema
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{{ url_for('paciente_new') }}" 
+               class="btn btn-primary btn-lg" 
+               role="button"
+               aria-describedby="new-patient-help">
+                <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+                Nuevo Paciente
+            </a>
+            <div id="new-patient-help" class="visually-hidden">
+                Crear un nuevo registro de paciente en el sistema
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    {% if stats %}
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <i class="bi bi-people-fill text-primary fs-1 mb-2" aria-hidden="true"></i>
+                    <h3 class="card-title text-primary">{{ stats.total_activos or 0 }}</h3>
+                    <p class="card-text text-muted">Pacientes Activos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <i class="bi bi-calendar-plus text-info fs-1 mb-2" aria-hidden="true"></i>
+                    <h3 class="card-title text-info">{{ stats.registros_hoy or 0 }}</h3>
+                    <p class="card-text text-muted">Registros Hoy</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-check text-success fs-1 mb-2" aria-hidden="true"></i>
+                    <h3 class="card-title text-success">{{ stats.adultos or 0 }}</h3>
+                    <p class="card-text text-muted">Adultos (18-65)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-hearts text-warning fs-1 mb-2" aria-hidden="true"></i>
+                    <h3 class="card-title text-warning">{{ stats.adultos_mayores or 0 }}</h3>
+                    <p class="card-text text-muted">Adultos Mayores</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Search and Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-search me-2" aria-hidden="true"></i>
+                Búsqueda Rápida
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('paciente_search') }}" class="row g-3" role="search" aria-label="Formulario de búsqueda de pacientes">
+                <div class="col-md-4">
+                    <label for="search-nombre" class="form-label">Nombre o Apellidos</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-person" aria-hidden="true"></i>
+                        </span>
+                        <input type="text" 
+                               class="form-control" 
+                               id="search-nombre"
+                               name="nombre" 
+                               placeholder="Buscar por nombre..."
+                               aria-describedby="nombre-help"
+                               maxlength="100">
+                    </div>
+                    <div id="nombre-help" class="form-text">Busca por nombre o apellidos del paciente</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="search-email" class="form-label">Correo Electrónico</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                        </span>
+                        <input type="email" 
+                               class="form-control" 
+                               id="search-email"
+                               name="email" 
+                               placeholder="ejemplo@correo.com"
+                               aria-describedby="email-help"
+                               maxlength="100">
+                    </div>
+                    <div id="email-help" class="form-text">Busca por dirección de correo electrónico</div>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-2" aria-hidden="true"></i>
+                        Buscar Pacientes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patients Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">
+                <i class="bi bi-table me-2" aria-hidden="true"></i>
+                Lista de Pacientes
+                {% if pacientes %}
+                    <span class="badge bg-primary ms-2">{{ pacientes|length }}</span>
+                {% endif %}
+            </h2>
+            <div class="btn-group" role="group" aria-label="Opciones de vista">
+                <button type="button" class="btn btn-sm btn-outline-secondary active" data-view="table">
+                    <i class="bi bi-table" aria-hidden="true"></i>
+                    <span class="visually-hidden">Vista de tabla</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-view="cards">
+                    <i class="bi bi-grid" aria-hidden="true"></i>
+                    <span class="visually-hidden">Vista de tarjetas</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            {% if pacientes %}
+                <!-- Table View -->
+                <div id="table-view" class="table-responsive">
+                    <table class="table table-hover mb-0" role="table" aria-label="Lista de pacientes registrados">
+                        <caption class="visually-hidden">
+                            Tabla con {{ pacientes|length }} pacientes registrados en el sistema
+                        </caption>
+                        <thead class="table-primary">
+                            <tr>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-hash me-1" aria-hidden="true"></i>
+                                    ID
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-person me-1" aria-hidden="true"></i>
+                                    Nombre Completo
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-envelope me-1" aria-hidden="true"></i>
+                                    Email
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-telephone me-1" aria-hidden="true"></i>
+                                    Teléfono
+                                </th>
+                                <th scope="col" class="fw-semibold">
+                                    <i class="bi bi-calendar me-1" aria-hidden="true"></i>
+                                    Edad
+                                </th>
+                                <th scope="col" class="fw-semibold text-center">
+                                    <i class="bi bi-gear me-1" aria-hidden="true"></i>
+                                    Acciones
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for paciente in pacientes %}
+                            <tr>
+                                <td class="fw-medium text-primary">
+                                    #{{ paciente.id_paciente }}
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ paciente.nombre_completo }}</div>
+                                </td>
+                                <td>
+                                    <a href="mailto:{{ paciente.email }}" 
+                                       class="text-decoration-none"
+                                       aria-label="Enviar email a {{ paciente.nombre_completo }}">
+                                        {{ paciente.email }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="tel:{{ paciente.telefono }}" 
+                                       class="text-decoration-none"
+                                       aria-label="Llamar a {{ paciente.nombre_completo }}">
+                                        {{ paciente.telefono }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <span class="badge {% if paciente.edad < 18 %}bg-info{% elif paciente.edad > 65 %}bg-warning{% else %}bg-success{% endif %}">
+                                        {{ paciente.edad }} años
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group" role="group" aria-label="Acciones para {{ paciente.nombre_completo }}">
+                                        <a href="{{ url_for('paciente_detail', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="Ver detalles de {{ paciente.nombre_completo }}"
+                                           aria-label="Ver detalles de {{ paciente.nombre_completo }}">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+                                        <a href="{{ url_for('paciente_edit', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-sm btn-outline-secondary"
+                                           title="Editar {{ paciente.nombre_completo }}"
+                                           aria-label="Editar {{ paciente.nombre_completo }}">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#deleteModal"
+                                                data-paciente-id="{{ paciente.id_paciente }}"
+                                                data-paciente-nombre="{{ paciente.nombre_completo }}"
+                                                title="Eliminar {{ paciente.nombre_completo }}"
+                                                aria-label="Eliminar {{ paciente.nombre_completo }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Cards View (Hidden by default) -->
+                <div id="cards-view" class="d-none p-3">
+                    <div class="row">
+                        {% for paciente in pacientes %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100 border-start border-primary border-3">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title mb-0">
+                                            {{ paciente.nombre_completo }}
+                                        </h5>
+                                        <span class="badge bg-primary">#{{ paciente.id_paciente }}</span>
+                                    </div>
+                                    <div class="card-text">
+                                        <div class="mb-1">
+                                            <i class="bi bi-envelope text-muted me-2" aria-hidden="true"></i>
+                                            <small>{{ paciente.email }}</small>
+                                        </div>
+                                        <div class="mb-1">
+                                            <i class="bi bi-telephone text-muted me-2" aria-hidden="true"></i>
+                                            <small>{{ paciente.telefono }}</small>
+                                        </div>
+                                        <div class="mb-2">
+                                            <i class="bi bi-calendar text-muted me-2" aria-hidden="true"></i>
+                                            <span class="badge {% if paciente.edad < 18 %}bg-info{% elif paciente.edad > 65 %}bg-warning{% else %}bg-success{% endif %}">
+                                                {{ paciente.edad }} años
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="btn-group w-100" role="group">
+                                        <a href="{{ url_for('paciente_detail', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>Ver
+                                        </a>
+                                        <a href="{{ url_for('paciente_edit', paciente_id=paciente.id_paciente) }}" 
+                                           class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-person-plus text-muted" style="font-size: 4rem;" aria-hidden="true"></i>
+                    <h3 class="text-muted mt-3">No hay pacientes registrados</h3>
+                    <p class="text-muted mb-4">Comienza creando el primer registro de paciente</p>
+                    <a href="{{ url_for('paciente_new') }}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+                        Crear Primer Paciente
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2" aria-hidden="true"></i>
+                    Confirmar Eliminación
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3">
+                    <strong>¿Está seguro que desea eliminar el paciente?</strong>
+                </p>
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+                    <strong>Paciente:</strong> <span id="delete-paciente-nombre">-</span><br>
+                    <strong>ID:</strong> #<span id="delete-paciente-id">-</span>
+                </div>
+                <p class="text-muted small">
+                    <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
+                    Esta operación es una eliminación lógica. El paciente será marcado como inactivo pero sus datos se conservarán.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                    Cancelar
+                </button>
+                <form method="POST" style="display: inline;" id="delete-form" action="">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                        Confirmar Eliminación
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // View switcher functionality
+    const tableView = document.getElementById('table-view');
+    const cardsView = document.getElementById('cards-view');
+    const viewButtons = document.querySelectorAll('[data-view]');
+    
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const view = this.getAttribute('data-view');
+            
+            // Update button states
+            viewButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Switch views
+            if (view === 'table') {
+                tableView.classList.remove('d-none');
+                cardsView.classList.add('d-none');
+            } else {
+                tableView.classList.add('d-none');
+                cardsView.classList.remove('d-none');
+            }
+        });
+    });
+    
+    // Delete modal functionality
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteForm = document.getElementById('delete-form');
+    const deleteNombre = document.getElementById('delete-paciente-nombre');
+    const deleteId = document.getElementById('delete-paciente-id');
+    
+    if (deleteModal) {
+        deleteModal.addEventListener('show.bs.modal', function(event) {
+            const button = event.relatedTarget;
+            const pacienteId = button.getAttribute('data-paciente-id');
+            const pacienteNombre = button.getAttribute('data-paciente-nombre');
+            
+            deleteNombre.textContent = pacienteNombre;
+            deleteId.textContent = pacienteId;
+            deleteForm.action = "/pacientes/" + pacienteId + "/eliminar";
+        });
+    }
+    
+    // Keyboard navigation improvements
+    const actionButtons = document.querySelectorAll('.btn-group .btn');
+    actionButtons.forEach(button => {
+        button.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                const buttons = Array.from(this.parentElement.querySelectorAll('.btn'));
+                const currentIndex = buttons.indexOf(this);
+                let nextIndex;
+                
+                if (e.key === 'ArrowRight') {
+                    nextIndex = (currentIndex + 1) % buttons.length;
+                } else {
+                    nextIndex = currentIndex === 0 ? buttons.length - 1 : currentIndex - 1;
+                }
+                
+                buttons[nextIndex].focus();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

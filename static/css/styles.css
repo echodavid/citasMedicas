@@ -1,0 +1,530 @@
+/*
+ * SGCM - Pacientes - Estilos Personalizados
+ * Sistema de Gestión de Citas Médicas
+ * 
+ * Estilos que complementan Bootstrap 5 con mejoras de accesibilidad
+ * y experiencia de usuario siguiendo lineamientos ISO 9241
+ */
+
+/* ============================================
+   VARIABLES CSS PERSONALIZADAS
+   ============================================ */
+:root {
+  /* Colores del tema médico */
+  --sgcm-primary: #0d6efd;
+  --sgcm-primary-dark: #0b5ed7;
+  --sgcm-secondary: #6c757d;
+  --sgcm-success: #198754;
+  --sgcm-info: #0dcaf0;
+  --sgcm-warning: #ffc107;
+  --sgcm-danger: #dc3545;
+  
+  /* Colores específicos para el sistema médico */
+  --sgcm-medical-blue: #2c5aa0;
+  --sgcm-medical-green: #28a745;
+  --sgcm-medical-red: #dc3545;
+  --sgcm-light-bg: #f8f9fa;
+  --sgcm-dark-text: #212529;
+  
+  /* Espaciados consistentes */
+  --sgcm-spacing-xs: 0.25rem;
+  --sgcm-spacing-sm: 0.5rem;
+  --sgcm-spacing-md: 1rem;
+  --sgcm-spacing-lg: 1.5rem;
+  --sgcm-spacing-xl: 3rem;
+  
+  /* Sombras y bordes */
+  --sgcm-shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  --sgcm-shadow-md: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+  --sgcm-border-radius: 0.375rem;
+  
+  /* Transiciones */
+  --sgcm-transition: all 0.15s ease-in-out;
+}
+
+/* ============================================
+   MEJORAS DE ACCESIBILIDAD (ISO 9241)
+   ============================================ */
+
+/* Focus visible mejorado para navegación por teclado */
+*:focus-visible {
+  outline: 2px solid var(--sgcm-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25) !important;
+}
+
+/* Skip links para accesibilidad */
+.visually-hidden-focusable:focus,
+.visually-hidden-focusable:focus-within {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0.5rem 1rem !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip: auto !important;
+  white-space: normal !important;
+}
+
+/* Mejoras para lectores de pantalla */
+.sr-only-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* ============================================
+   COMPONENTES PERSONALIZADOS
+   ============================================ */
+
+/* Navbar personalizada */
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.navbar-brand small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.8;
+  margin-left: 0.5rem;
+}
+
+/* Cards mejoradas */
+.card {
+  box-shadow: var(--sgcm-shadow-sm);
+  border: 1px solid rgba(0, 0, 0, 0.125);
+  transition: var(--sgcm-transition);
+}
+
+.card:hover {
+  box-shadow: var(--sgcm-shadow-md);
+  transform: translateY(-2px);
+}
+
+.card-header {
+  font-weight: 600;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.125);
+}
+
+/* Botones mejorados */
+.btn {
+  font-weight: 500;
+  transition: var(--sgcm-transition);
+  border-width: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn-group .btn:focus {
+  z-index: 2;
+}
+
+/* Estados de validación mejorados */
+.form-control.is-valid {
+  border-color: var(--sgcm-success);
+  box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+
+.form-control.is-invalid {
+  border-color: var(--sgcm-danger);
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.form-control:focus {
+  border-color: var(--sgcm-primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Labels requeridos */
+.form-label.required::after,
+.required::after {
+  content: " *";
+  color: var(--sgcm-danger);
+  font-weight: bold;
+}
+
+/* ============================================
+   ALERTAS Y NOTIFICACIONES
+   ============================================ */
+
+.alert {
+  border: none;
+  border-left: 4px solid;
+  border-radius: var(--sgcm-border-radius);
+  box-shadow: var(--sgcm-shadow-sm);
+}
+
+.alert-success {
+  border-left-color: var(--sgcm-success);
+  background-color: rgba(25, 135, 84, 0.1);
+}
+
+.alert-danger {
+  border-left-color: var(--sgcm-danger);
+  background-color: rgba(220, 53, 69, 0.1);
+}
+
+.alert-warning {
+  border-left-color: var(--sgcm-warning);
+  background-color: rgba(255, 193, 7, 0.1);
+}
+
+.alert-info {
+  border-left-color: var(--sgcm-info);
+  background-color: rgba(13, 202, 240, 0.1);
+}
+
+/* ============================================
+   TABLAS RESPONSIVAS
+   ============================================ */
+
+.table-responsive {
+  border-radius: var(--sgcm-border-radius);
+  box-shadow: var(--sgcm-shadow-sm);
+}
+
+.table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  border-bottom-width: 2px;
+}
+
+.table-hover tbody tr:hover {
+  background-color: rgba(13, 110, 253, 0.05);
+  cursor: pointer;
+}
+
+.table tbody tr:focus {
+  background-color: rgba(13, 110, 253, 0.1);
+  outline: 2px solid var(--sgcm-primary);
+  outline-offset: -2px;
+}
+
+/* ============================================
+   BADGES Y ESTADOS
+   ============================================ */
+
+.badge {
+  font-weight: 500;
+  font-size: 0.75em;
+  padding: 0.375em 0.75em;
+  border-radius: 0.5rem;
+}
+
+.badge.bg-success {
+  background-color: var(--sgcm-success) !important;
+}
+
+.badge.bg-warning {
+  background-color: var(--sgcm-warning) !important;
+  color: #000 !important;
+}
+
+.badge.bg-info {
+  background-color: var(--sgcm-info) !important;
+  color: #000 !important;
+}
+
+/* ============================================
+   FORMULARIOS MEJORADOS
+   ============================================ */
+
+.form-floating {
+  position: relative;
+}
+
+.input-group-text {
+  font-weight: 500;
+  background-color: var(--sgcm-light-bg);
+  border-color: #ced4da;
+}
+
+.form-select:focus,
+.form-control:focus {
+  border-color: var(--sgcm-primary);
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Fieldsets con styling */
+fieldset {
+  border: 1px solid #dee2e6;
+  border-radius: var(--sgcm-border-radius);
+  padding: var(--sgcm-spacing-lg);
+  margin-bottom: var(--sgcm-spacing-lg);
+}
+
+fieldset legend {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 var(--sgcm-spacing-sm);
+  margin-bottom: var(--sgcm-spacing-md);
+  color: var(--sgcm-primary);
+}
+
+/* ============================================
+   BREADCRUMBS MEJORADOS
+   ============================================ */
+
+.breadcrumb {
+  background-color: transparent;
+  padding: var(--sgcm-spacing-sm) 0;
+  margin-bottom: 0;
+}
+
+.breadcrumb-item + .breadcrumb-item::before {
+  content: ">";
+  color: var(--sgcm-secondary);
+  font-weight: bold;
+}
+
+.breadcrumb-item.active {
+  color: var(--sgcm-dark-text);
+  font-weight: 500;
+}
+
+/* ============================================
+   LOADING STATES Y ANIMACIONES
+   ============================================ */
+
+.btn.loading {
+  position: relative;
+  pointer-events: none;
+}
+
+.btn.loading::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 50%;
+  left: 50%;
+  margin-top: -8px;
+  margin-left: -8px;
+  border: 2px solid transparent;
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fade in animation para elementos */
+.fade-in {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   RESPONSIVE DESIGN IMPROVEMENTS
+   ============================================ */
+
+/* Mobile first adjustments */
+@media (max-width: 768px) {
+  .navbar-brand {
+    font-size: 1.25rem;
+  }
+  
+  .navbar-brand small {
+    display: none;
+  }
+  
+  .btn-group {
+    flex-direction: column;
+  }
+  
+  .btn-group .btn {
+    border-radius: var(--sgcm-border-radius) !important;
+    margin-bottom: 2px;
+  }
+  
+  .card-body {
+    padding: var(--sgcm-spacing-md);
+  }
+  
+  .table-responsive {
+    font-size: 0.875rem;
+  }
+}
+
+/* Tablet adjustments */
+@media (min-width: 768px) and (max-width: 992px) {
+  .navbar-brand small {
+    font-size: 0.7rem;
+  }
+}
+
+/* Desktop enhancements */
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+  .navbar,
+  .breadcrumb,
+  .btn,
+  .modal,
+  footer,
+  .d-print-none {
+    display: none !important;
+  }
+  
+  .card {
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+  
+  .card-header {
+    background-color: #f8f9fa !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: exact;
+  }
+  
+  .table th,
+  .table td {
+    border: 1px solid #000 !important;
+  }
+  
+  .badge {
+    border: 1px solid #000 !important;
+    color: #000 !important;
+  }
+  
+  a[href^="mailto:"]:after {
+    content: " (" attr(href) ")";
+  }
+  
+  a[href^="tel:"]:after {
+    content: " (" attr(href) ")";
+  }
+}
+
+/* ============================================
+   UTILIDADES PERSONALIZADAS
+   ============================================ */
+
+/* Spacing helpers */
+.p-xs { padding: var(--sgcm-spacing-xs) !important; }
+.p-sm { padding: var(--sgcm-spacing-sm) !important; }
+.p-md { padding: var(--sgcm-spacing-md) !important; }
+.p-lg { padding: var(--sgcm-spacing-lg) !important; }
+
+.m-xs { margin: var(--sgcm-spacing-xs) !important; }
+.m-sm { margin: var(--sgcm-spacing-sm) !important; }
+.m-md { margin: var(--sgcm-spacing-md) !important; }
+.m-lg { margin: var(--sgcm-spacing-lg) !important; }
+
+/* Text utilities */
+.text-medical-blue { color: var(--sgcm-medical-blue) !important; }
+.text-medical-green { color: var(--sgcm-medical-green) !important; }
+.text-medical-red { color: var(--sgcm-medical-red) !important; }
+
+/* Background utilities */
+.bg-medical-blue { background-color: var(--sgcm-medical-blue) !important; }
+.bg-medical-green { background-color: var(--sgcm-medical-green) !important; }
+.bg-medical-red { background-color: var(--sgcm-medical-red) !important; }
+
+/* Border utilities */
+.border-medical { border-color: var(--sgcm-primary) !important; }
+.border-start-medical { border-left: 3px solid var(--sgcm-primary) !important; }
+
+/* Shadow utilities */
+.shadow-sm-custom { box-shadow: var(--sgcm-shadow-sm) !important; }
+.shadow-md-custom { box-shadow: var(--sgcm-shadow-md) !important; }
+
+/* Z-index utilities */
+.z-index-highest { z-index: 9999 !important; }
+
+/* ============================================
+   DARK MODE SUPPORT (FUTURE)
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+  /* Preparación para modo oscuro futuro */
+  :root {
+    --sgcm-light-bg: #343a40;
+    --sgcm-dark-text: #f8f9fa;
+  }
+}
+
+/* ============================================
+   COMPONENTES ESPECÍFICOS DEL SISTEMA
+   ============================================ */
+
+/* Patient card styling */
+.patient-card {
+  transition: var(--sgcm-transition);
+}
+
+.patient-card:hover {
+  border-color: var(--sgcm-primary);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+}
+
+/* Statistics cards */
+.stats-card .card-body {
+  text-align: center;
+  padding: var(--sgcm-spacing-lg);
+}
+
+.stats-card i {
+  font-size: 3rem;
+  margin-bottom: var(--sgcm-spacing-md);
+}
+
+/* Action buttons styling */
+.action-buttons .btn {
+  margin: 2px;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Form validation styling */
+.validation-summary {
+  background-color: rgba(220, 53, 69, 0.1);
+  border: 1px solid var(--sgcm-danger);
+  border-radius: var(--sgcm-border-radius);
+  padding: var(--sgcm-spacing-md);
+  margin-bottom: var(--sgcm-spacing-lg);
+}
+
+/* Success message styling */
+.success-message {
+  background-color: rgba(25, 135, 84, 0.1);
+  border: 1px solid var(--sgcm-success);
+  border-radius: var(--sgcm-border-radius);
+  padding: var(--sgcm-spacing-md);
+  margin-bottom: var(--sgcm-spacing-lg);
+}
